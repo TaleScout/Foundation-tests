@@ -1,0 +1,41 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      env:
+        description: Environment
+        type: choice
+        options: [dev, staging, prod]
+        default: dev
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.env || 'dev' }}
+    env:
+      TARGET_ENV: ${{ github.event.inputs.env || 'dev' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+      - run: npx cdk deploy "TaleScoutFoundationTests-${TARGET_ENV}" --require-approval never -c env=${TARGET_ENV} -c testsVersion=${GITHUB_SHA::7}
+      - name: Run the tests once
+        run: |
+          aws lambda invoke --function-name "talescout-${TARGET_ENV}-foundation-tests" \
+            --payload '{"trigger":"deploy","startedBy":"github-actions"}' \
+            --cli-binary-format raw-in-base64-out out.json
+          cat out.json
+          node -e "const r=require('./out.json'); if (r.status !== 'passed') process.exit(1)"

@@ -1,0 +1,35 @@
+{
+  "name": "talescout-foundation-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tests for TaleScout Foundation. Uses only Foundation's public interface (SSM contract, Cognito, test identities).",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "vitest run",
+    "run:dev": "tsx scripts/run-local.ts dev",
+    "cdk": "cdk"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.165",
+    "@types/node": "^22.0.0",
+    "aws-cdk": "^2.1150.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "@aws-sdk/client-budgets": "^3.1190.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.1190.0",
+    "@aws-sdk/client-dynamodb": "^3.1190.0",
+    "@aws-sdk/client-kms": "^3.1190.0",
+    "@aws-sdk/client-secrets-manager": "^3.1190.0",
+    "@aws-sdk/client-ssm": "^3.1190.0",
+    "@aws-sdk/client-sts": "^3.1190.0",
+    "@aws-sdk/lib-dynamodb": "^3.1190.0",
+    "amazon-cognito-identity-js": "^6.3.22",
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.8.1",
+    "ulid": "^3.0.2"
+  }
+}
